@@ -384,7 +384,7 @@ V.newitems=()=>{const its=S.items.filter(i=>i.added);
   return `<div class="sec"><h2>New items added by store</h2><span>check names, codes and prices</span></div><div class="card">${its.length?`<ul class="feed">${its.map(it=>`<li><span class="tag new">new</span><div class="it"><b>${esc(it.name)}</b><small>${esc(label(it).split(' · ').slice(1).join(' · '))} · ${esc(it.cat)} · added ${nice(it.added)}</small></div></li>`).join('')}</ul>`:'<p class="empty">No new items yet. When the store adds a paper that is not in the list, it shows here.</p>'}</div>`};
 
 /* ---------- Store entry ---------- */
-const blankF=()=>({type:'issue',name:'',gsm:'',size:'',grade:'',itemId:'',pk:'',sh:'',qty:'',customer:'',job:'',supplier:'',note:'',editId:null,newPer:'',newCat:'',err:''});
+const blankF=()=>({type:'issue',name:'',gsm:'',size:'',grade:'',itemId:'',pk:'',sh:'',ppk:'',pal:'',ppal:'',qty:'',customer:'',job:'',supplier:'',note:'',editId:null,newPer:'',newCat:'',err:''});
 function matches(){return S.items.filter(i=>i.name.toLowerCase()===F.name.toLowerCase()&&(!F.gsm||i.gsm===F.gsm)&&(!F.size||i.size===F.size)&&(!F.grade||i.grade===F.grade))}
 function resolve(){const m=matches();const exact=S.items.some(i=>i.name.toLowerCase()===F.name.toLowerCase());
   if(exact&&m.length===1&&(F.gsm||!m[0].gsm)&&(F.size||!m[0].size)){F.itemId=m[0].id;F.name=m[0].name;F.gsm=m[0].gsm;F.size=m[0].size;F.grade=m[0].grade}else F.itemId=''}
@@ -409,7 +409,7 @@ V.entry=()=>{
   ${grades.length>1&&!F.itemId?`<div class="fld"><label>Grade</label><div class="chips">${grades.map(g=>chip('grade',g,F.grade===g,'Grade '+g)).join('')}</div></div>`:''}
   ${it?`<div class="picked"><span class="tag ok">${esc(it.code)}</span><b>${esc(label(it))}</b></div>`:''}
   ${F.name&&!it&&(isNew||(F.gsm&&F.size&&!matches().length))?`<div class="picked" style="display:grid;gap:10px"><b>New item: ${esc([F.name,F.gsm&&F.gsm+' gsm',F.size].filter(Boolean).join(' · '))}</b><div class="row2"><div class="fld"><label for="ncat">Category</label><select id="ncat">${uniq(S.items.map(i=>i.cat)).map(c=>`<option ${c===F.newCat?'selected':''}>${c}</option>`).join('')}</select></div><div class="fld"><label for="nper">Sheets per packet</label><input id="nper" type="number" inputmode="numeric" value="${esc(F.newPer)}" placeholder="e.g. 100"></div></div><span class="hint">Boss &amp; Accounts will see it under New items.</span></div>`:''}
-  ${usesSheets?`<div class="qty"><div class="fld"><label for="pk">Packets</label><input id="pk" type="number" inputmode="numeric" min="0" value="${esc(F.pk)}"></div><div class="fld"><label for="sh">Loose sheets</label><input id="sh" type="number" inputmode="numeric" min="0" value="${esc(F.sh)}"></div></div>`:`<div class="fld"><label for="qn">Quantity (${esc(it.unit)})</label><input id="qn" type="number" inputmode="decimal" min="0" value="${esc(F.qty)}"></div>`}
+  ${usesSheets?`<div class="qty"><div class="fld"><label for="pk">Packets</label><input id="pk" type="number" inputmode="numeric" min="0" value="${esc(F.pk)}"></div><div class="fld"><label for="ppk">Sheets per packet</label><input id="ppk" type="number" inputmode="numeric" min="1" value="${esc(F.ppk||(it&&it.per)||'')}" placeholder="e.g. 100"></div>${t==='receive'||t==='retsup'?`<div class="fld"><label for="pal">Pallets</label><input id="pal" type="number" inputmode="numeric" min="0" value="${esc(F.pal)}"></div><div class="fld"><label for="ppal">Sheets per pallet</label><input id="ppal" type="number" inputmode="numeric" min="0" value="${esc(F.ppal)}" placeholder="see delivery note"></div>`:''}<div class="fld"><label for="sh">Loose sheets</label><input id="sh" type="number" inputmode="numeric" min="0" value="${esc(F.sh)}"></div><div class="fld"><label>Total</label><output id="qtot" style="display:block;padding:10px 0;font-weight:700">${totTxt()}</output></div></div><span class="hint">Change "Sheets per packet" only for a special pack (e.g. 120 instead of 100).</span>`:`<div class="fld"><label for="qn">Quantity (${esc(it.unit)})</label><input id="qn" type="number" inputmode="decimal" min="0" value="${esc(F.qty)}"></div>`}
   ${t==='issue'||t==='retjob'?`<div class="row2"><div class="fld"><label for="cu">Customer name</label><div class="combo"><input id="cu" value="${esc(F.customer)}" placeholder="Type customer"></div></div><div class="fld"><label for="jb">Job no. (optional)</label><input id="jb" value="${esc(F.job)}"></div></div>`:''}
   ${t==='receive'||t==='retsup'?`<div class="fld"><label for="su">Supplier</label><div class="combo"><input id="su" value="${esc(F.supplier)}" placeholder="Type supplier"></div></div>`:''}
   <div class="fld"><label for="nt">Note (optional)</label><input id="nt" value="${esc(F.note)}"></div>
@@ -432,7 +432,11 @@ function combo(inp,opts,onPick,addLabel){
     if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();lis[act].classList.remove('act');act=(act+(e.key==='ArrowDown'?1:-1)+lis.length)%lis.length;lis[act].classList.add('act');lis[act].scrollIntoView({block:'nearest'})}
     else if(e.key==='Enter'){e.preventDefault();const o=cur[act];close();inp.value=o.v;onPick(o.v)}else if(e.key==='Escape')close()});
 }
-function grab(){for(const[k,id]of[['pk','pk'],['sh','sh'],['qty','qn'],['customer','cu'],['job','jb'],['supplier','su'],['note','nt'],['newPer','nper'],['newCat','ncat']]){const el=document.getElementById(id);if(el)F[k]=el.value}}
+function sheetsOf(it){const per=+F.ppk||(it&&it.per)||0,pallets=['receive','retsup'].includes(F.type)?(+F.pal||0):0,ppal=+F.ppal||0;return{per,pallets,ppal,n:(+F.pk||0)*per+pallets*ppal+(+F.sh||0)}}
+const totTxt=()=>{const s=sheetsOf(F.itemId&&byId(F.itemId));return s.n?s.n.toLocaleString()+' sheets':'–'};
+const packNote=(it,s)=>{if(!(it.unit==='pkt'&&s.per))return '';const p=[];if(+F.pk&&s.per!==it.per)p.push(F.pk+' pkt × '+s.per);if(s.pallets)p.push(s.pallets+' pallet × '+s.ppal);return p.length?'['+p.join(' + ')+']':''};
+document.addEventListener('input',e=>{if(['pk','ppk','pal','ppal','sh'].includes(e.target.id)){grab();const o=$('#qtot');if(o)o.textContent=totTxt()}});
+function grab(){for(const[k,id]of[['pk','pk'],['sh','sh'],['ppk','ppk'],['pal','pal'],['ppal','ppal'],['qty','qn'],['customer','cu'],['job','jb'],['supplier','su'],['note','nt'],['newPer','nper'],['newCat','ncat']]){const el=document.getElementById(id);if(el)F[k]=el.value}}
 after.entry=()=>{
   const nameOpts=()=>{const c={};for(const i of S.items){c[i.name]=c[i.name]||{v:i.name,s:i.cat,n:0};c[i.name].n++}return Object.values(c).map(o=>({v:o.v,s:o.s+' · '+o.n+' sizes'})).sort((a,b)=>a.v.localeCompare(b.v))};
   combo($('#nm'),nameOpts,v=>{grab();const ex=S.items.find(i=>i.name.toLowerCase()===v.toLowerCase());F.name=ex?ex.name:v;F.gsm=F.size=F.grade='';F.err='';resolve();render();},'Add new item');
@@ -455,14 +459,15 @@ async function submit(){
     saving=true;try{const j=await put('items',it);it.id=j.id;it.code=j.code}catch(e){F.err='New item not saved: '+e.message;return render()}finally{saving=false}
     S.items.push(it);F.itemId=it.id;
   }
-  const qn=it.unit==='pkt'&&it.per?(+F.pk||0)*it.per+(+F.sh||0):(it.unit==='pkt'?(+F.pk||0):+F.qty||0);
+  const sz=sheetsOf(it);if(sz.pallets>0&&!(sz.ppal>0)){F.err='Enter how many sheets are on one pallet.';return render()}
+  const qn=it.unit==='pkt'&&sz.per?sz.n:(it.unit==='pkt'?(+F.pk||0):+F.qty||0);
   if(!(qn>0)){F.err='Enter how many.';return render()}
   if((F.type==='issue'||F.type==='retsup')){const b=stats(TODAY.slice(0,7))[it.id].c+(F.editId?(S.entries.find(x=>x.id===F.editId)||{}).qty||0:0);if(qn>b){F.err='This is more than the stock in the system. Check the quantity, or tell Accounts.';return render()}}
   if((F.type==='issue'||F.type==='retjob')&&!F.customer.trim()){F.err='Customer name is needed for job entries.';return render()}
   const add=(arr,v)=>{v=v.trim();if(v&&!arr.some(x=>x.toLowerCase()===v.toLowerCase()))arr.push(v)};
   add(S.customers,F.customer);add(S.suppliers,F.supplier);
   const now=new Date(),at=pad(now.getHours())+':'+pad(now.getMinutes());
-  const rec={type:F.type,itemId:it.id,qty:qn,customer:['issue','retjob'].includes(F.type)?F.customer.trim():'',job:['issue','retjob'].includes(F.type)?F.job.trim():'',supplier:['receive','retsup'].includes(F.type)?F.supplier.trim():'',note:F.note.trim()};
+  const rec={type:F.type,itemId:it.id,qty:qn,customer:['issue','retjob'].includes(F.type)?F.customer.trim():'',job:['issue','retjob'].includes(F.type)?F.job.trim():'',supplier:['receive','retsup'].includes(F.type)?F.supplier.trim():'',note:[packNote(it,sz),F.note.trim()].filter(Boolean).join(' ')};
   const btn=$('#ef button[type=submit]');if(btn){btn.disabled=true;btn.textContent='Saving…'}
   saving=true;
   try{await put('entries',F.editId?{...rec,id:F.editId,isEdit:true}:rec)}catch(e){F.err='Not saved: '+e.message;return render()}finally{saving=false}
@@ -492,7 +497,7 @@ document.addEventListener('click',e=>{
   else if(d.mok){const v=$('#mv').value.trim();closeModal();if(v){F[d.mok]=d.mok==='size'?v.replace(/\s*[xX×*]\s*/,' x '):v;if(d.mok==='gsm'){F.size='';F.grade=''}resolve();render()}}
   else if('mclose' in d)closeModal();
   else if(d.edit){const x=S.entries.find(y=>y.id===d.edit);if(!x||x.date!==TODAY)return;const it=byId(x.itemId);
-    F={...blankF(),type:x.type,name:it.name,gsm:it.gsm,size:it.size,grade:it.grade,itemId:it.id,customer:x.customer||'',job:x.job||'',supplier:x.supplier||'',note:x.note||'',editId:x.id};
+    F={...blankF(),type:x.type,name:it.name,gsm:it.gsm,size:it.size,grade:it.grade,itemId:it.id,customer:x.customer||'',job:x.job||'',supplier:x.supplier||'',note:(x.note||'').replace(/^\[[^\]]*\]\s*/,''),editId:x.id};
     if(it.unit==='pkt'&&it.per){F.pk=String(Math.floor(x.qty/it.per));F.sh=String(x.qty%it.per)}else{F.pk=String(x.qty);F.qty=String(x.qty)}
     view='entry';render()}
   else if(d.del){const x=S.entries.find(y=>y.id===d.del);if(!x||x.date!==TODAY)return;modal(`<h3>Delete this entry?</h3><p>${esc(TYPES[x.type].l)} · ${esc(label(byId(x.itemId)))} · ${fq(byId(x.itemId),x.qty)}</p><div style="display:flex;gap:10px"><button class="btn pri" data-delok="${x.id}">Delete</button><button class="btn" data-mclose>Keep</button></div>`)}
