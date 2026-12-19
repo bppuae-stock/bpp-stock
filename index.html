@@ -40,7 +40,19 @@ html[data-design="3"] .hero h1{color:#0f5f63}
 </style>
 </head>
 <body>
-
+<style>
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:20px;padding:16px;background:#fff;text-align:center;font:16px/1.5 Inter,system-ui,sans-serif;transition:opacity .5s,visibility .5s}
+#splash.out{opacity:0;visibility:hidden}
+#splash img{width:min(280px,72vw);height:auto;animation:sppop .9s ease-out}
+#splash .spin{width:36px;height:36px;border-radius:50%;border:4px solid #d3e7e8;border-top-color:#0f8a8f;animation:spr .9s linear infinite}
+#splash p{margin:0;max-width:320px;color:#567074}
+#splash.off .spin{border-top-color:#e3262f}
+#splash.off p{color:#c3161f;font-weight:600}
+@keyframes spr{to{transform:rotate(360deg)}}
+@keyframes sppop{from{opacity:0;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash .spin{animation-duration:2s}}
+</style>
+<div id="splash" role="status" aria-live="polite"><img id="splogo" alt="Bin Omair Printing Press"><div class="spin" aria-hidden="true"></div><p id="spmsg">Loading&hellip;</p></div>
 <style>
 header{background:var(--hbg);color:var(--hink);border-bottom:1px solid var(--hline)}
 .bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -522,8 +534,14 @@ function closeModal(){$('#pop').innerHTML=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();else if(e.key==='Enter'&&e.target.id==='pin')$('[data-pinok]')?.click()});
 
 setDesign(design);
-// stay logged in until the browser tab is closed
-try{const a=JSON.parse(sessionStorage.getItem(SKEY));if(a&&ROLES[a.role]&&a.pin){AUTH=a;role=a.role;view=ROLES[role].tabs[0][0];load()}}catch(e){}
+// opening screen: logo for 2.5 s; stays up with a message while there is no internet
+const splash=$('#splash');$('#splogo').src=FULLLOGO;const t0=Date.now();let wasOff=false,netTimer=null;
+const online=async()=>{if(!navigator.onLine)return false;try{const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);await fetch('manifest.json?ping='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);return true}catch(e){return false}};
+async function checkNet(){clearTimeout(netTimer);
+  if(await online()){splash.classList.remove('off');$('#spmsg').innerHTML='Loading&hellip;';setTimeout(()=>splash.classList.add('out'),Math.max(0,2500-(Date.now()-t0)));if(wasOff&&AUTH)load();wasOff=false}
+  else{wasOff=true;splash.classList.remove('out');splash.classList.add('off');$('#spmsg').innerHTML='No internet connection.<br>Turn on Wi-Fi or mobile data. The app opens by itself when the internet is back.';netTimer=setTimeout(checkNet,5000)}}
+addEventListener('online',checkNet);addEventListener('offline',checkNet);checkNet();
+// stay logged in until the browser tab is closedtry{const a=JSON.parse(sessionStorage.getItem(SKEY));if(a&&ROLES[a.role]&&a.pin){AUTH=a;role=a.role;view=ROLES[role].tabs[0][0];load()}}catch(e){}
 setStatus();render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
