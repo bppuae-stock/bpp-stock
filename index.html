@@ -41,19 +41,20 @@ html[data-design="3"] .hero h1{color:#0f5f63}
 </head>
 <body>
 <style>
-#splash{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:20px;padding:16px;background:#fff;text-align:center;font:16px/1.5 Inter,system-ui,sans-serif;transition:opacity .5s,visibility .5s}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;background:radial-gradient(circle at 50% 30%,#1bb3b0 0%,#0f8a8f 55%,#0a6468 100%);color:#fff;text-align:center;font:16px/1.4 Inter,system-ui,sans-serif;transition:opacity .5s,visibility .5s}
 #splash.out{opacity:0;visibility:hidden}
-#splash img{width:min(280px,72vw);height:auto;animation:sppop .9s ease-out}
-#splash .spin{width:36px;height:36px;border-radius:50%;border:4px solid #d3e7e8;border-top-color:#0f8a8f;animation:spr .9s linear infinite}
-#splash p{margin:0;max-width:320px;color:#567074}
-#splash.off .spin{border-top-color:#e3262f}
-#splash.off p{color:#c3161f;font-weight:600}
+#splash img{width:min(190px,50vw);height:auto;border-radius:50%;box-shadow:0 14px 40px #00000059;animation:sppop .9s cubic-bezier(.2,.8,.2,1)}
+#splash h1{margin:14px 0 0;font-size:clamp(36px,10vw,52px);font-weight:800;letter-spacing:.05em;padding-left:.05em;line-height:1.05;text-shadow:0 2px 12px #00000040}
+#splash .sub{font-size:clamp(17px,4.8vw,21px);font-weight:600}
+#splash .spin{margin-top:22px;width:42px;height:42px;border-radius:50%;border:4px solid #ffffff4d;border-top-color:#fff;animation:spr .9s linear infinite}
+#splash p{margin:0;max-width:340px;font-size:18px;font-weight:600}
+#splash.off .spin{border-top-color:#e81c24}
+#splash.off p{background:#fff;color:#c3161f;padding:12px 16px;border-radius:12px;box-shadow:0 6px 20px #00000040}
 @keyframes spr{to{transform:rotate(360deg)}}
-@keyframes sppop{from{opacity:0;transform:scale(.92)}}
+@keyframes sppop{from{opacity:0;transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){#splash img{animation:none}#splash .spin{animation-duration:2s}}
 </style>
-<div id="splash" role="status" aria-live="polite"><img id="splogo" alt="Bin Omair Printing Press"><div class="spin" aria-hidden="true"></div><p id="spmsg">Loading&hellip;</p></div>
-<style>
+<div id="splash" role="status" aria-live="polite"><img id="splogo" src="splash-logo.png" width="190" height="190" alt="Bin Omair Printing Press"><h1>BPP STOCK</h1><div class="sub">Bin Omair Printing Press</div><div class="spin" aria-hidden="true"></div><p id="spmsg">Loading&hellip;</p></div><style>
 header{background:var(--hbg);color:var(--hink);border-bottom:1px solid var(--hline)}
 .bar{max-width:1240px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .logo{width:48px;height:48px;border-radius:12px;background:#fdfffe;display:grid;place-items:center;flex:none;overflow:hidden;box-shadow:0 0 0 1px #0000001a}.logo img{width:40px;height:40px}
@@ -535,7 +536,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();else if
 
 setDesign(design);
 // opening screen: logo for 2.5 s; stays up with a message while there is no internet
-const splash=$('#splash');$('#splogo').src=FULLLOGO;const t0=Date.now();let wasOff=false,netTimer=null;
+const splash=$('#splash');const t0=Date.now();let wasOff=false,netTimer=null;
 const online=async()=>{if(!navigator.onLine)return false;try{const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);await fetch('manifest.json?ping='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);return true}catch(e){return false}};
 async function checkNet(){clearTimeout(netTimer);
   if(await online()){splash.classList.remove('off');$('#spmsg').innerHTML='Loading&hellip;';setTimeout(()=>splash.classList.add('out'),Math.max(0,2500-(Date.now()-t0)));if(wasOff&&AUTH)load();wasOff=false}
