@@ -187,7 +187,7 @@ let design='2';
 const setDesign=d=>{design=d;document.documentElement.dataset.design=d;document.querySelectorAll('#dsw button').forEach(b=>b.classList.toggle('on',b.dataset.design===d));};
 
 // Data lives in the Google Sheet; the Apps Script web app below checks every PIN and saves every entry.
-const API='PASTE_GOOGLE_SCRIPT_URL_HERE';
+const API='https://script.google.com/macros/s/AKfycbwl-sBQgTGx65kwmh2G7hrnmdc6ubPgI6Kko8jdGuPP9W6mFDe-P-vB0fiOS7uCdgb4/exec';
 const SKEY='bpp-stock-login';
 let S={base:TODAY.slice(0,7),items:[],entries:[],mins:{},customers:[],suppliers:[]};
 let AUTH=null,loaded=false,pending=false,netState='';
